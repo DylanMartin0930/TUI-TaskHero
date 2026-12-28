@@ -48,17 +48,27 @@ func (tl *TaskList) DeleteTask(index int) error {
 	return nil
 }
 
-func (tl *TaskList) CompleteTask(index int) error {
+func (tl *TaskList) ToggleTask(index int) error {
 	// If index is out of bounds
 	err := tl.validIndex(index)
 	if err != nil {
 		return err
 	}
 
-	tl.tasks[index].isComplete = true
+	// Flip the value
+	tl.tasks[index].isComplete = !tl.tasks[index].isComplete
 	return nil
 }
 
+func completeTaskSymbol(item Task) string {
+	if item.isComplete {
+		return "X"
+	}
+	return " "
+}
+
 func (tl TaskList) PrintTasks() {
-	fmt.Printf("%v\n", tl.tasks)
+	for index, item := range tl.tasks {
+		fmt.Printf(" %v [%v] %v\n", index, completeTaskSymbol(item), item.title)
+	}
 }
