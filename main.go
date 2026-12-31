@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-var options []string = []string{"n.Create Task", "d. Delete Task", "t. Toggle Task", "q. Quit"}
+var options []string = []string{"n.Create Task", "d. Delete Task", "t. Toggle Task", "s. Save", "q. Quit"}
 
 func MainMenu(myList *TaskList) {
 	fmt.Println("--- Task Hero --- ") // header
@@ -25,10 +25,10 @@ func createMenu(myList *TaskList, scanner *bufio.Scanner) {
 	fmt.Print("Enter Title: ")
 	scanner.Scan()
 	input := scanner.Text()
-	err := myList.AddNewTask(input)
+	err := myList.AddNewTask(input, false)
 	if err != nil {
 		fmt.Print("\033[H\033[2J") // clear terminal
-		fmt.Println(err)
+		fmt.Println("Invalid Input")
 		fmt.Println("Press Enter to continue... ")
 		scanner.Scan()
 	}
@@ -47,9 +47,8 @@ func deleteMenu(myList *TaskList, scanner *bufio.Scanner) {
 	input := strings.TrimSpace(scanner.Text())
 	index, err := strconv.Atoi(input)
 	if err != nil {
-
 		fmt.Print("\033[H\033[2J") // clear terminal
-		fmt.Println("Invalid Integer input")
+		fmt.Println("Invalid Input")
 		fmt.Println("Press Enter to continue... ")
 		scanner.Scan()
 	} else {
@@ -76,9 +75,8 @@ func ToggleMenu(myList *TaskList, scanner *bufio.Scanner) {
 	input := strings.TrimSpace(scanner.Text())
 	index, err := strconv.Atoi(input)
 	if err != nil {
-
 		fmt.Print("\033[H\033[2J") // clear terminal
-		fmt.Println("Invalid Integer input")
+		fmt.Println("Invalid Input")
 		fmt.Println("Press Enter to continue... ")
 		scanner.Scan()
 	} else {
@@ -93,15 +91,23 @@ func ToggleMenu(myList *TaskList, scanner *bufio.Scanner) {
 }
 
 func main() {
-	fmt.Print("\033[H\033[2J") // clear terminal
-
 	appState := true
-	myList := NewTaskList()
-	myList.AddNewTask("Buy milk")
-	myList.AddNewTask("Call mom")
-	myList.AddNewTask("Get Gas")
 
+	// Example Tasks to work with
+	myList := NewTaskList()
+	// myList.AddNewTask("Buy milk")
+	// myList.AddNewTask("Call mom")
+	// myList.AddNewTask("Get Gas")
+	if readUserData(myList) != nil {
+		os.Exit(1)
+	}
+
+	// Enable user input from terminal
 	scanner := bufio.NewScanner(os.Stdin)
+
+	// Clear terminal
+	// fmt.Print("\033[H\033[2J")
+
 	for appState {
 		MainMenu(myList)
 
@@ -124,6 +130,12 @@ func main() {
 			case "t":
 				ToggleMenu(myList, scanner)
 
+			case "s":
+				err := SaveUserData(myList, scanner)
+				if err != nil {
+					os.Exit(1)
+				}
+
 			case "q":
 				appState = false
 
@@ -140,6 +152,5 @@ func main() {
 		if err := scanner.Err(); err != nil {
 			fmt.Fprintln(os.Stderr, "Error reading input:", err)
 		}
-		fmt.Print("\033[H\033[2J") // clear terminal
 	}
 }

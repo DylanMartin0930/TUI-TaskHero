@@ -8,8 +8,8 @@ import (
 )
 
 type Task struct {
-	title      string
-	isComplete bool
+	Title      string
+	IsComplete bool
 }
 
 type TaskList struct {
@@ -21,12 +21,12 @@ func NewTaskList() *TaskList {
 	return newTL
 }
 
-func (tl *TaskList) AddNewTask(title string) error {
+func (tl *TaskList) AddNewTask(title string, isComplete bool) error {
 	if strings.TrimSpace(title) == "" {
 		return errors.New("[AddNewTask-Error]::Cannot pass empty string")
 	}
 
-	tl.tasks = append(tl.tasks, Task{strings.TrimSpace(title), false})
+	tl.tasks = append(tl.tasks, Task{strings.TrimSpace(title), isComplete})
 	return nil
 }
 
@@ -56,12 +56,12 @@ func (tl *TaskList) ToggleTask(index int) error {
 	}
 
 	// Flip the value
-	tl.tasks[index].isComplete = !tl.tasks[index].isComplete
+	tl.tasks[index].IsComplete = !tl.tasks[index].IsComplete
 	return nil
 }
 
 func completeTaskSymbol(item Task) string {
-	if item.isComplete {
+	if item.IsComplete {
 		return "X"
 	}
 	return " "
@@ -69,6 +69,6 @@ func completeTaskSymbol(item Task) string {
 
 func (tl TaskList) PrintTasks() {
 	for index, item := range tl.tasks {
-		fmt.Printf(" %v [%v] %v\n", index, completeTaskSymbol(item), item.title)
+		fmt.Printf(" %v [%v] %v\n", index, completeTaskSymbol(item), item.Title)
 	}
 }
