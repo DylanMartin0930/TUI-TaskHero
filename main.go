@@ -98,17 +98,18 @@ func main() {
 	// myList.AddNewTask("Buy milk")
 	// myList.AddNewTask("Call mom")
 	// myList.AddNewTask("Get Gas")
-	if readUserData(myList) != nil {
+	err := readUserData(myList)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error reading input:", err)
 		os.Exit(1)
 	}
 
 	// Enable user input from terminal
 	scanner := bufio.NewScanner(os.Stdin)
 
-	// Clear terminal
-	// fmt.Print("\033[H\033[2J")
-
 	for appState {
+		// Clear terminal
+		fmt.Print("\033[H\033[2J")
 		MainMenu(myList)
 
 		fmt.Print("\n")
@@ -131,9 +132,17 @@ func main() {
 				ToggleMenu(myList, scanner)
 
 			case "s":
-				err := SaveUserData(myList, scanner)
+				err := SaveUserData(myList)
 				if err != nil {
-					os.Exit(1)
+					fmt.Print("\033[H\033[2J") // clear terminal
+					fmt.Println("Saving Failed. Please Try Again.")
+					fmt.Println("Press Enter To Continue...")
+					scanner.Scan()
+				} else {
+					fmt.Print("\033[H\033[2J") // clear terminal
+					fmt.Println("Save Successful..")
+					fmt.Println("Press Enter To Continue...")
+					scanner.Scan()
 				}
 
 			case "q":

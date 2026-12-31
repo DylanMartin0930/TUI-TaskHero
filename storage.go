@@ -1,16 +1,14 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 )
 
 var filepath string = "./userdata/data.json"
 
-func verifyUserData() (bool, error) {
+func ensureUserData() (bool, error) {
 	_, err := os.Stat(filepath)
 	if err == nil {
 		return true, nil
@@ -44,7 +42,7 @@ func verifyUserData() (bool, error) {
 
 func readUserData(myList *TaskList) error {
 	// Check if User's data file exists
-	_, err := verifyUserData()
+	_, err := ensureUserData()
 	if err != nil {
 		return err
 	}
@@ -56,10 +54,13 @@ func readUserData(myList *TaskList) error {
 
 	var tasks []Task
 	err = json.Unmarshal(data, &tasks)
-	fmt.Printf("%d tasks: %+v, err: %v\n", len(tasks), tasks, err)
+	if err != nil {
+		return err
+	}
 
 	for _, task := range tasks {
-		if myList.AddNewTask(task.Title, task.IsComplete) != nil {
+		err = myList.AddNewTask(task.Title, task.IsComplete)
+		if err != nil {
 			return err
 		}
 	}
@@ -67,15 +68,9 @@ func readUserData(myList *TaskList) error {
 	return err
 }
 
-func SaveUserData(myList *TaskList, scanner *bufio.Scanner) error {
+func SaveUserData(myList *TaskList) error {
 	// Check if User's data file exists
-	_, err := verifyUserData()
-	if err != nil {
-		return err
-	}
-
-	// Clear file before save
-	err = os.Truncate(filepath, 0)
+	_, err := ensureUserData()
 	if err != nil {
 		return err
 	}
@@ -92,9 +87,5 @@ func SaveUserData(myList *TaskList, scanner *bufio.Scanner) error {
 		return err
 	}
 
-	fmt.Println("Saving Data...")
-	fmt.Println("Press Enter to continue...")
-	scanner.Scan()
-
-	return nil
+	return err
 }
