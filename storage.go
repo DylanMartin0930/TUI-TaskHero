@@ -15,7 +15,28 @@ func verifyUserData() (bool, error) {
 	if err == nil {
 		return true, nil
 	} else if errors.Is(err, os.ErrNotExist) {
-		return false, err
+		err = os.MkdirAll("./userdata/", 0o755)
+		if err != nil {
+			return false, err
+		}
+
+		myList := NewTaskList()
+		err = myList.AddNewTask("Welcome To Task Hero", false)
+		if err != nil {
+			return false, err
+		}
+
+		data, err := json.MarshalIndent(myList.tasks, "", "  ")
+		if err != nil {
+			return false, err
+		}
+
+		// Write data onto json file
+		err = os.WriteFile(filepath, data, 0o644)
+		if err != nil {
+			return false, err
+		}
+		return true, nil
 	} else {
 		return false, errors.New("unable to check file")
 	}
